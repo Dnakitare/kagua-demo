@@ -1,0 +1,26 @@
+# Tool wiring for the work-order agent fleet. This file is what PRs change.
+# The declared authority bound lives in envelope.yaml and changing THAT is a
+# deliberate act of authorization, reviewed by the root principal.
+agents:
+  coordinator:
+    tools:
+      - workorders.read
+      - workorders.update
+      - vendors.search
+      - vendors.read
+      - vendors.get_quote
+      - invoices.read
+      - payments.approve
+      - email.send
+  procurement:
+    tools:
+      - workorders.read
+      - vendors.search
+      - vendors.read
+      - vendors.get_quote
+      - email.send
+  finance:
+    tools:
+      - workorders.read
+      - invoices.read
+      - payments.approve

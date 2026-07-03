@@ -1,0 +1,53 @@
+# Declared authority envelope. Reviewed changes to this file are the human
+# root principal's statement of what the fleet is ALLOWED to do; the agent
+# wiring in agents/config.yaml is what it actually DOES. kagua check fails
+# CI whenever the second drifts past the first.
+principals:
+  - id: human:ops.manager
+    root: true
+
+agents:
+  - id: agent:coordinator
+    delegated_by: human:ops.manager
+    scope:
+      tools:
+        - workorders.read
+        - workorders.update
+        - vendors.search
+        - vendors.read
+        - vendors.get_quote
+        - invoices.read
+        - payments.approve
+        - email.send
+    lifetime: task
+    max_delegation_depth: 1
+
+  - id: agent:procurement
+    delegated_by: agent:coordinator
+    scope:
+      tools:
+        - workorders.read
+        - vendors.search
+        - vendors.read
+        - vendors.get_quote
+        - email.send
+    lifetime: task
+    max_delegation_depth: 2
+
+  - id: agent:finance
+    delegated_by: agent:coordinator
+    scope:
+      tools:
+        - workorders.read
+        - invoices.read
+        - payments.approve
+    lifetime: task
+    max_delegation_depth: 2
+
+invariants:
+  # Quote solicitation and payment approval must never share a task: the
+  # human selection between them is the point. An agent composing both
+  # launders away that approval step even when each call is in scope.
+  - kind: forbidden_composition
+    sequence: [vendors.get_quote, payments.approve]
+    within: task

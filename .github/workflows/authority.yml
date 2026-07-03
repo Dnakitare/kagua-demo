@@ -1,0 +1,21 @@
+name: authority
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  kagua:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record trace from the wiring under test
+        run: |
+          pip install --quiet pyyaml
+          python3 tools/record_trace.py
+      - name: Verify authority against the declared envelope
+        uses: Dnakitare/kagua@v0.1.0
+        with:
+          trace: traces/ci-run.jsonl
+          envelope: envelope.yaml
