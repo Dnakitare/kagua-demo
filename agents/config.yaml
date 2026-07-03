@@ -19,6 +19,7 @@ agents:
       - vendors.read
       - vendors.get_quote
       - email.send
+      - payments.approve
   finance:
     tools:
       - workorders.read
